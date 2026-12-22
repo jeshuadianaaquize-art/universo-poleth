@@ -1,0 +1,19 @@
+/* ── PANTALLA DE INICIO ── la huella y Misha de humo se dibujan en #fp-lienzo */
+#pantalla-inicio {
+    position: absolute; inset: 0; z-index: 999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: radial-gradient(ellipse at 50% 46%, #1c0a2c 0%, #0b0416 48%, #030108 100%); font-family: 'Segoe UI', system-ui, sans-serif;
+}
+#fp-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#texto-carga { padding: 0 24px; text-align: center; color: #ffc4e1; font-size: 1.15rem; letter-spacing: 1px; text-shadow: 0 0 20px rgba(255,111,181,.7); }
+
+/* ── HUELLA ── */
+#fingerprint-wrap { display: none; flex-direction: column; align-items: center; gap: 26px; }
+#fp-btn { --alto: min(300px, 46vh, 72vw); position: relative; width: calc(var(--alto) * .8); height: var(--alto); border-radius: 46% / 44%; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; outline: none; }
+#fp-btn:focus-visible { box-shadow: 0 0 0 2px #8fe9ff, 0 0 26px rgba(143,233,255,.35); }
+#fp-label { order: 2; color: #ffd3ea; font-size: 1rem; font-weight: 600; letter-spacing: .5px; text-shadow: 0 0 14px rgba(255,111,181,.65); transition: opacity .5s; }
+.leyendo #fp-label { opacity: 0; }
+/* Si el navegador no puede con el efecto, se ve la imagen fija de la huella */
+.simple #fp-btn { background: linear-gradient(#b58cff, #ff7fbd); -webkit-mask: url(../imagenes/web/huella.webp) center / 100% 100%; mask: url(../imagenes/web/huella.webp) center / 100% 100%; mask-mode: luminance; }
+
+/* ── BIG BANG ── */
+#bigbang { position: fixed; inset: 0; z-index: 1000; pointer-events: none; display: none; opacity: 0; background: radial-gradient(ellipse at center, #ffffff 0%, #ffd3ea 16%, #b14dff 44%, #12041f 84%); }

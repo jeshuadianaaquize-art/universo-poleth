@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Horno del universo</title>
+<style>body{background:#111;color:#ddd;font:14px system-ui;margin:12px}canvas{width:230px;margin:3px;background:#223}</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js" } }</script></head>
+<body><p id="t">Horneando…</p><div id="c"></div>
+<script type="module">
+// ?solo=neb3,cielo  hornea solo eso ·  ?escala=.5 borrador rápido  ·  ?guardar escribe los archivos
+import * as THREE from 'three';
+import { crearHorno } from './horno.js';
+import * as R from './recetas.js';
+import { NEBULOSAS, NORMAL_GALAXIA, CENTRO_GALAXIA } from '../universo/cielo/nebulosas.js';
+const fallo = e => { document.getElementById('t').textContent = 'Listo en error: ' + (e.message || e.reason); }; addEventListener('error', fallo); addEventListener('unhandledrejection', fallo);
+const q = new URLSearchParams(location.search), solo = q.get('solo')?.split(','), esc = +(q.get('escala') || 1), guardar = q.has('guardar');
+const quiere = n => !solo || solo.some(s => n === s || n.startsWith(s + '_'));
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+const horno = crearHorno(renderer);
+const v = x => ({ value: x });
+async function sacar(nombre, destino, cara = -1, calidad = .9, conAlfa = false) {
+    const { width: w, height: h } = destino, b = new Uint8Array(w * h * 4);
+    renderer.readRenderTargetPixels(destino, 0, 0, w, h, b, cara >= 0 ? cara : undefined);
+    const cv = document.createElement('canvas'); cv.width = conAlfa ? w * 2 : w; cv.height = h; cv.title = nombre;
+    const x = cv.getContext('2d'), im = x.createImageData(cv.width, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        // las caras del cubo se guardan tal cual; lo demás, de arriba hacia abajo
+        const s = ((cara >= 0 ? j : h - 1 - j) * w + i) * 4, d = (j * cv.width + i) * 4;
+        im.data[d] = b[s]; im.data[d + 1] = b[s + 1]; im.data[d + 2] = b[s + 2]; im.data[d + 3] = 255;
+        // sin ?guardar se muestra como se verá en pantalla (el archivo va en raíz cuadrada)
+        if (!guardar && nombre !== 'nubes' && nombre !== 'ruido') for (let k = 0; k < 3; k++) im.data[d + k] = 255 * Math.pow(im.data[d + k] / 255, 2 / 2.2);
+        if (conAlfa) { const e = d + w * 4; im.data[e] = im.data[e + 1] = im.data[e + 2] = b[s + 3]; im.data[e + 3] = 255; }
+    }
+    x.putImageData(im, 0, 0); document.getElementById('c').append(cv);
+    if (guardar) { const bl = await new Promise(r => cv.toBlob(r, 'image/webp', calidad)); await fetch('/guardar?n=' + nombre + '.webp', { method: 'POST', body: bl }); }
+}
+const t0 = performance.now(), T = n => Math.max(16, Math.round(n * esc));
+if (quiere('cielo')) {
+    const lado = T(1024), d = await horno.hornearCubo({ frag: R.FRAG_CIELO, lado, teselas: 16, uniforms: { u_lado: v(lado), u_gn: v(NORMAL_GALAXIA), u_gc: v(CENTRO_GALAXIA) } });
+    for (let c = 0; c < 6; c++) await sacar('cielo_' + c, d, c, .97);
+}
+for (const [i, n] of NEBULOSAS.entries()) {
+    if (!quiere('neb' + i) && !(solo?.includes('neb'))) continue;
+    const azar = k => { const x = Math.sin(i * 91.7 + k * 47.3) * 4375.5; return (x - Math.floor(x)) * 2 - 1; };
+    const d = await horno.hornear({
+        frag: `#define TIPO ${n.t}\n#define PASOS ${esc < 1 ? 40 : 64}\n` + R.FRAG_NEBULOSA, ancho: T(n.g ? 1024 : 640), teselas: esc < 1 ? 9 : 64, mips: false,
+        uniforms: { u_cIn: v(n.i), u_cMed: v(n.m), u_cExt: v(n.e), u_semilla: v(3.7 + i * 11.3), u_frec: v(n.f), u_polvo: v(n.polvo), u_estrella: v(n.t >= 3 ? [0, .1, .35] : [azar(1) * .2, azar(2) * .16, .12]) }
+    });
+    await sacar('neb_' + i, d, -1, .94, true); d.dispose(); document.getElementById('t').textContent = 'nebulosa ' + i;
+}
+if (quiere('gal')) {
+    const tipos = [[.55, 2, 3.2, 0], [1.15, 2, 2.6, 1], [1.47, 3, 3, 0], [.8, 0, 0, 0]];
+    for (const [i, t] of tipos.entries()) await sacar('gal_' + i, await horno.hornear({ frag: R.FRAG_GALAXIA, ancho: T(512), teselas: 9, mips: false, uniforms: { u_semilla: v(i * 13 + 2), u_incl: v(t[0]), u_brazos: v(t[1]), u_enrolle: v(t[2]), u_barra: v(t[3]) } }), -1, .94);
+}
+if (quiere('ruido')) await sacar('ruido', await horno.hornear({ frag: R.FRAG_RUIDO, ancho: 256, mips: false }), -1, .96, true);
+if (quiere('nubes')) await sacar('nubes', await horno.hornear({ frag: R.FRAG_NUBES, ancho: T(1536), alto: T(768), teselas: 16, mips: false }), -1, .86);
+document.getElementById('t').textContent = `Listo en ${((performance.now() - t0) / 1000).toFixed(1)} s`; window.listo = true;
+</script></body></html>

@@ -1,0 +1,51 @@
+/* ── BOTONES DE ARRIBA ── paseo guiado y carta */
+#extras {
+    position: fixed; z-index: 99; right: max(14px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top));
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+    opacity: 0; visibility: hidden; transition: opacity .8s, visibility .8s;
+}
+#extras.visible { opacity: 1; visibility: visible; }
+body.paseo-activo #extras, body.portal-planeta-abierto #extras { opacity: 0; visibility: hidden; transition-duration: .25s; }
+#extras button {
+    display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px 8px 12px;
+    border: 1px solid rgba(255,190,225,.22); border-radius: 22px; background: linear-gradient(165deg, rgba(30,14,44,.80), rgba(9,6,20,.84)); color: #f6e9f5;
+    font: 600 .86rem/1.2 'Segoe UI', system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .2s, border-color .2s;
+}
+#extras button[hidden] { display: none; }
+#extras button:hover { border-color: rgba(255,159,210,.65); background: linear-gradient(165deg, rgba(62,24,72,.90), rgba(24,12,44,.92)); }
+#extras svg { flex: none; color: #ff9fd2; }
+#extras button:focus-visible, #paseo button:focus-visible, #carta button:focus-visible { outline: 2px solid #8fe9ff; outline-offset: 2px; }
+
+/* ── PASEO GUIADO ── la frase va justo encima del reproductor minimizado */
+#paseo {
+    position: fixed; z-index: 101; left: 50%; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 70px); width: min(520px, calc(100vw - 24px));
+    transform: translate(-50%, 16px); opacity: 0; visibility: hidden; transition: opacity .5s, transform .5s, visibility .5s;
+    color: #fff; font-family: 'Segoe UI', system-ui, sans-serif; text-align: center;
+}
+#paseo.visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .5s, transform .5s; }
+#paseo p {
+    margin: 0 auto 14px; padding: 0 8px; min-height: 2.8em; display: flex; align-items: flex-end; justify-content: center; text-wrap: balance;
+    font-size: 1.16rem; font-weight: 600; line-height: 1.4; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 16px rgba(0,0,0,.85), 0 0 34px rgba(20,4,34,.9);
+    opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s;
+}
+#paseo.con-frase p { opacity: 1; transform: none; transition-duration: .9s; }
+.paseo-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px; border: 1px solid rgba(255,190,225,.16); border-radius: 26px; background: linear-gradient(165deg, rgba(30,14,44,.86), rgba(9,6,20,.90)); }
+.paseo-pie button { min-width: 96px; min-height: 40px; padding: 8px 16px; border: 0; border-radius: 20px; background: transparent; color: #f6e9f5; font: 600 .86rem/1.2 'Segoe UI', system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.paseo-salir:hover { background: rgba(255,255,255,.10); }
+.paseo-pie .paseo-seguir { background: linear-gradient(150deg, #ffb7dc, #ff6fb5); color: #35071f; }
+.paseo-pie .paseo-seguir:hover { background: linear-gradient(150deg, #ffcbe6, #ff86c1); }
+.paseo-puntos { display: flex; gap: 6px; }
+.paseo-puntos i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,190,225,.26); transition: background .4s; }
+.paseo-puntos i.ya { background: #ff9fd2; }
+
+@media (max-width: 560px) {
+    #paseo p { font-size: 1.04rem; }
+    /* Con las letras de la canción visibles, los botones bajan para no taparlas */
+    body:has(#lyrics-layer.visible) #extras { top: 118px; }
+}
+@media (max-height: 460px) {
+    #paseo { left: 12px; right: 374px; bottom: 12px; width: auto; transform: none !important; }
+    #paseo p { font-size: .98rem; margin-bottom: 8px; }
+    .paseo-pie button { min-width: 84px; }
+}
+@media (prefers-reduced-motion: reduce) { #paseo, #paseo p { transition-duration: .01s; } }

@@ -1,0 +1,39 @@
+/* ── SORPRESA FINAL ── sobre y carta */
+#carta {
+    position: fixed; inset: 0; z-index: 600; display: grid; place-items: center; padding: 16px;
+    background: radial-gradient(ellipse at center, rgba(28,6,40,.30), rgba(6,2,16,.72)); font-family: 'Segoe UI', system-ui, sans-serif;
+    opacity: 0; visibility: hidden; transition: opacity .7s, visibility .7s;
+}
+#carta.visible { opacity: 1; visibility: visible; transition: opacity .7s; }
+#carta > * { grid-area: 1 / 1; }
+#carta button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Sobre */
+.carta-sobre { display: grid; justify-items: center; gap: 18px; max-width: 340px; padding: 10px; border: 0; border-radius: 24px; background: transparent; color: #fff; font: inherit; transition: opacity .4s, transform .5s, visibility .5s; }
+.sobre-dibujo { position: relative; width: 220px; height: 144px; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #ffd3e8, #ff9ccb); box-shadow: 0 18px 60px rgba(255,80,160,.45); animation: sobre-flota 3.4s ease-in-out infinite; }
+.sobre-dibujo::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, #ffbfdd 50%, transparent 50.5%) left / 50% 100% no-repeat, linear-gradient(to top left, #ffbfdd 50%, transparent 50.5%) right / 50% 100% no-repeat; }
+.sobre-dibujo b { position: absolute; inset: 0 0 auto; height: 88px; background: linear-gradient(180deg, #ff86bd, #f764a6); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.sobre-dibujo em { position: absolute; left: 50%; top: 84px; width: 46px; height: 46px; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; background: #c2185f; color: #fff; font: 1.35rem/1 'Segoe UI', sans-serif; box-shadow: 0 3px 10px rgba(110,8,55,.45); }
+.sobre-texto { font-size: 1.12rem; font-weight: 600; line-height: 1.45; text-wrap: balance; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+.sobre-abrir { padding: 12px 26px; border-radius: 24px; background: linear-gradient(150deg, #ffb7dc, #ff6fb5); color: #35071f; font-weight: 700; font-size: .95rem; }
+.carta-sobre:hover .sobre-abrir { background: linear-gradient(150deg, #ffcbe6, #ff86c1); }
+#carta.abierta .carta-sobre { opacity: 0; visibility: hidden; transform: translateY(40px) scale(.9); }
+@keyframes sobre-flota { 50% { transform: translateY(-9px) rotate(-1.2deg); } }
+
+/* Hoja */
+.carta-hoja {
+    position: relative; display: flex; width: min(560px, 100%); max-height: min(720px, calc(100vh - 32px)); max-height: min(720px, calc(100dvh - 32px));
+    border-radius: 18px; background: linear-gradient(170deg, #fff7fb, #ffe6f2); color: #43142f; box-shadow: 0 24px 80px rgba(255,80,160,.40);
+    opacity: 0; visibility: hidden; transform: translateY(60px) scale(.94); transition: opacity .6s .15s, transform .8s .15s cubic-bezier(.2,.9,.3,1), visibility .6s .15s;
+}
+#carta.abierta .carta-hoja { opacity: 1; visibility: visible; transform: none; transition: opacity .6s .15s, transform .8s .15s cubic-bezier(.2,.9,.3,1); }
+.carta-texto { overflow-y: auto; overscroll-behavior: contain; padding: 38px 40px 34px; outline: none; scrollbar-width: thin; scrollbar-color: #f29ac4 transparent; }
+.carta-texto h2 { margin: 0 32px 18px 0; font: 700 1.7rem/1.2 'Segoe Script', 'Snell Roundhand', 'Segoe UI', cursive; color: #b3165a; }
+.carta-texto p { margin: 0 0 1em; font-size: 1.04rem; line-height: 1.65; }
+.carta-texto .carta-firma { margin: 1.4em 0 0; text-align: right; font-weight: 700; color: #b3165a; }
+#carta .carta-cerrar { position: absolute; z-index: 1; right: 10px; top: 10px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(255,231,242,.92); color: #8d1149; font-size: 1.05rem; }
+#carta .carta-cerrar:hover { background: #ffcfe4; }
+
+@media (max-width: 560px) { .carta-texto { padding: 30px 24px 26px; } .carta-texto h2 { font-size: 1.45rem; } .carta-texto p { font-size: 1rem; line-height: 1.6; } }
+@media (max-height: 460px) { .sobre-dibujo { width: 150px; height: 98px; } .sobre-dibujo b { height: 60px; } .sobre-dibujo em { top: 57px; width: 36px; height: 36px; } .carta-sobre { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .sobre-dibujo { animation: none; } .carta-hoja, .carta-sobre, #carta.abierta .carta-hoja { transition-duration: .01s; transition-delay: 0s; } }

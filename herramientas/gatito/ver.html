@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- Paso 3 (opcional): muestra los gatitos 3D desde varios ángulos para revisarlos.
+     Abrir con un servidor local: /herramientas/gatito/ver.html   ?solo=coral  ?casco  ?cara -->
+<html><head><meta charset="utf-8"><base href="../../"><title>Revisar gatitos</title><style>body{margin:0;background:#3a3846}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.min.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script></head><body><script type="module">
+import * as THREE from 'three';
+window.APP_VERSION = 't' + Date.now();
+const [{ cargarGatito }, { crearGatitos }, { DISENOS }] = await Promise.all(['cargar', 'gatitos', 'disenos'].map(n => import(`../../universo/gatitos/${n}.js?v=${APP_VERSION}`)));
+const q = new URLSearchParams(location.search), W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(W, H); document.body.append(renderer.domElement); renderer.setScissorTest(true);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#3a3846').convertLinearToSRGB();
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+const nombres = Object.keys(DISENOS).filter(n => !q.get('solo') || q.get('solo').split(',').includes(n)), camera = new THREE.PerspectiveCamera(14, 1, 1, 5000);
+const modelos = await Promise.all(nombres.map(n => cargarGatito(renderer, APP_VERSION, n)));
+const k = crearGatitos({ scene, camera, modelos, uTiempo: { value: 0 }, esMovil: false, lista: nombres.map(() => ({ p: [0, 0, 10] })) });
+const ang = [0, .45, .85, 1.25, 1.571, 3.1416], cara = q.has('cara'), cw = W / ang.length, ch = H / nombres.length;
+k.gatitos.forEach((o, f) => {
+    k.gatitos.forEach(x => x.g.visible = x === o);
+    o.niveles.forEach(([m, g]) => m.geometry = g[0]); o.g.children[0].visible = false; o.big.visible = !q.has('sinbig'); o.pelo.visible = !q.has('sinpelo'); if (!q.has('casco')) o.niveles.slice(2).forEach(([m]) => m.visible = false);
+    o.u.u_cab.value.set(0, 0, 0); o.gato.position.set(0, 0, 0); o.gato.scale.setScalar(.034);
+    ang.forEach((a, c) => {
+        // la luz del juego sale del origen: el gatito mira hacia ella y un poco hacia arriba
+        o.g.rotation.set(0, 0, 0); o.g.position.set(-60, -150, -400); o.g.updateMatrixWorld(true);
+        const alto = cara ? o.modelo.cuello[1] * .034 + 6 : 17.5, d = cara ? 88 : 165, t = o.g.position.clone().add(new THREE.Vector3(0, alto, cara ? 3 : 0));
+        camera.aspect = cw / ch; camera.fov = 14; camera.updateProjectionMatrix(); camera.position.set(t.x + Math.sin(a) * d, t.y + d * .06, t.z + Math.cos(a) * d); camera.lookAt(t);
+        renderer.setViewport(c * cw, H - (f + 1) * ch, cw, ch); renderer.setScissor(c * cw, H - (f + 1) * ch, cw, ch); renderer.render(scene, camera);
+    });
+});
+// de lineal a pantalla, como hace post.js
+renderer.domElement.style.filter = 'url(#g)'; document.body.insertAdjacentHTML('beforeend', '<svg width=0 height=0><filter id=g color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="gamma" exponent=".4545"/><feFuncG type="gamma" exponent=".4545"/><feFuncB type="gamma" exponent=".4545"/></feComponentTransfer></filter></svg>');
+document.title = 'listo';
+</script></body></html>
