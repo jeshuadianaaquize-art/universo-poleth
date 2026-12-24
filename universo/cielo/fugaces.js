@@ -46,7 +46,7 @@ export function crearFugaces({ scene }) {
     // Lluvia de estrellas: todas caen en la misma dirección, en colores vivos
     const COLORES = [[1, .12, .55], [1, .07, .14], [.10, 1, .38], [1, .32, .72], [.62, .16, 1], [.08, .88, .85]];
     let proxLluvia = 14, porCaer = 0, cadencia = 0; const rumbo = new THREE.Vector3();
-    function lluvia() { porCaer = 34; const a = Math.random() * 6.283; rumbo.set(Math.cos(a) * .75, -.62, Math.sin(a) * .75).normalize(); }
+    function lluvia() { porCaer = 22; const a = Math.random() * 6.283; rumbo.set(Math.cos(a) * .75, -.62, Math.sin(a) * .75).normalize(); }
     function gota() {
         const i = vivas.findIndex((x, i) => i >= N && x.v >= x.max); if (i < 0) return;
         const f = vivas[i], th = Math.random() * 6.283, r = 500 + Math.random() * 1100;
@@ -62,8 +62,8 @@ export function crearFugaces({ scene }) {
             proxLluvia -= dt; if (proxLluvia <= 0) { lluvia(); proxLluvia = 42 + Math.random() * 25; }
             if (porCaer > 0 && (cadencia -= dt) <= 0) { gota(); cadencia = .06 + Math.random() * .22; }
             prox[0] -= dt; prox[1] -= dt;
-            if (prox[0] <= 0) { lanzar(true); prox[0] = 2.2 + Math.random() * 3.2; }
-            if (prox[1] <= 0) { lanzar(false); prox[1] = .9 + Math.random() * 1.9; }
+            if (prox[0] <= 0) { lanzar(true); prox[0] = 6 + Math.random() * 6; }
+            if (prox[1] <= 0) { lanzar(false); prox[1] = 2.5 + Math.random() * 4; }
             vivas.forEach((f, i) => {
                 if (f.v < f.max) {
                     f.v += dt; f.pos.addScaledVector(f.dir, f.vel * dt); const t = Math.min(1, f.v / f.max);

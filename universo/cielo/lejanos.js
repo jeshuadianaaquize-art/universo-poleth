@@ -6,11 +6,8 @@ import { NEBULOSAS } from './nebulosas.js';
 
 // [posición, tamaño, imagen, giro]
 const GALAXIAS = [
-    [[-4800, 1000, -2600], 330, 0, .4], [[5000, -650, -3300], 260, 1, -.6], [[-3100, -1400, 4300], 170, 3, 0],
-    [[3900, 1600, 3200], 300, 2, .9], [[-6000, 350, 1400], 150, 3, 0], [[2500, -2000, -5000], 230, 0, -1.3],
-    [[1000, 2600, 4900], 190, 1, .7], [[-3900, -2100, -5000], 210, 2, .5], [[4600, 1400, -2100], 240, 3, .2],
-    [[-5300, 2500, 1700], 180, 1, 1.8], [[2000, -3400, 2600], 280, 0, -.8], [[-2600, 3900, -1400], 210, 2, 2.3],
-    [[5100, 1600, 3900], 220, 0, 2.6],
+    [[-4800, 1000, -2600], 330, 0, .4], [[3900, 1600, 3200], 300, 2, .9], [[-3900, -2100, -5000], 210, 2, .5],
+    [[4600, 1400, -2100], 240, 3, .2], [[2000, -3400, 2600], 280, 0, -.8], [[-2600, 3900, -1400], 210, 1, 2.3],
 ];
 
 export function crearLejanos({ scene, textura, texRuido, uTiempo }) {
@@ -42,7 +39,7 @@ export function crearLejanos({ scene, textura, texRuido, uTiempo }) {
     const PREMULT = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
     const cumulos = [];
     for (let i = 0; i < NEBULOSAS.length; i++) {
-        const n = NEBULOSAS[i];
+        const n = NEBULOSAS[i]; if (n.apagada) continue;
         const azar = k => { const x = Math.sin(i * 91.7 + k * 47.3) * 4375.5; return (x - Math.floor(x)) * 2 - 1; };
         const corazon = n.t === 3;
         const tex = textura('neb_' + i);

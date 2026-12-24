@@ -62,16 +62,16 @@ export const FRAG_CIELO = /* glsl */`
         float paso = exp(-polvo*2.5);
 
         vec3 tono = mix(vec3(.42,.52,1.), vec3(1.,.50,.80), clamp(bulbo*1.4 + smoothstep(.1,1.,alCentro)*.55, 0., 1.));
-        vec3 col = tono * brillo * .115 * mix(vec3(1.), vec3(.95,.34,.72), clamp(polvo*.8,0.,1.)) * paso * mix(.62, 1.25, smoothstep(.2, 1.5, brillo));
+        vec3 col = tono * brillo * .048 * mix(vec3(1.), vec3(.95,.34,.72), clamp(polvo*.8,0.,1.)) * paso * mix(.62, 1.25, smoothstep(.2, 1.5, brillo));
 
         // Regiones H II (rosadas) salpicadas en los brazos
         float hii = smoothstep(.30, .62, fbm5(d*9. + 60.)) * disco;
-        col += vec3(.95,.22,.32) * hii * .10 * paso;
+        col += vec3(.95,.22,.32) * hii * .05 * paso;
 
         // Nubes de colores: cada zona del cielo tiene su tono (domina el rosado) y
         // entre ellas queda cielo oscuro, para que haya contraste
         float cuerpo = fbm5(d*2.1 + w*1.5 + 80.) + fbm5(d*6.5 + w*2.6 + 95.)*.42;
-        float den = smoothstep(-.14, .52, cuerpo + disco*.16);
+        float den = smoothstep(.02, .62, cuerpo + disco*.04);
         float hebras = crestas(d*3.3 + w*2.4 + 33.);
         den = den*den*(.30 + 1.05*hebras*hebras)*exp(-polvo*.9);
         float ha = fbm3(d*1.25 + w*.5 + 200.), hb = fbm3(d*1.25 + w*.5 + 240.), hc = fbm3(d*1.4 + w*.5 + 280.);
@@ -82,14 +82,14 @@ export const FRAG_CIELO = /* glsl */`
         nube = mix(nube, vec3(1.,.04,.08), smoothstep(.03, .20, -hb));          // rojos
         nube = mix(nube, vec3(1.,.20,.26), smoothstep(.16, .36, hd)*.8);        // corales
         nube = mix(nube, vec3(1.,.78,.95), smoothstep(.55, 1.25, den)*.45);
-        col += nube*den*.36;
+        col += nube*den*.24;
         col = max(mix(vec3(dot(col, vec3(.30,.55,.15))), col, 1.30), 0.);      // más vivo, menos gris
         col += vec3(.0012,.0014,.0028);
 
         float f = u_lado*.16;
         float dens = .035 + disco*.26*paso + bulbo*.25*paso;
-        col += polvoEstelar(d, f, dens)*(.10 + .22*disco*paso);
-        col += polvoEstelar(d.zxy, f*.62, dens*.35)*.42;
+        col += polvoEstelar(d, f, dens)*(.07 + .15*disco*paso);
+        col += polvoEstelar(d.zxy, f*.62, dens*.35)*.26;
 
         // Se guarda en raíz cuadrada (más precisión en los oscuros) + tramado
         gl_FragColor = vec4(sqrt(col) + (h31(d*917.)-.5)/255., 1.);

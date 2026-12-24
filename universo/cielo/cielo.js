@@ -8,7 +8,7 @@ import { crearCumulos, crearEstrellas, crearPolvo, crearPuntos } from './estrell
 import { crearLejanos } from './lejanos.js';
 import { crearConstelaciones } from './constelaciones.js';
 
-export const ARCHIVOS_CIELO = ['ruido', 'nubes', ...[0, 1, 2, 3, 4, 5].map(i => 'cielo_' + i), ...[0, 1, 2, 3].map(i => 'gal_' + i), ...NEBULOSAS.map((_, i) => 'neb_' + i)];
+export const ARCHIVOS_CIELO = ['ruido', 'nubes', ...[0, 1, 2, 3, 4, 5].map(i => 'cielo_' + i), ...[0, 1, 2, 3].map(i => 'gal_' + i), ...NEBULOSAS.flatMap((n, i) => n.apagada ? [] : 'neb_' + i)];
 
 /** imagenes: { nombre: HTMLImageElement } ya descargadas */
 export function crearCielo({ scene, renderer, imagenes, esMovil, uTiempo, uPx }) {

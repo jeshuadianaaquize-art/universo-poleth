@@ -1,7 +1,7 @@
 // ── FOTOS DE GATITOS FLOTANDO ─────────────────────────────────────────────
 import * as THREE from 'three';
 
-const COPIAS = 5;             // cuántas veces flota cada foto
+const COPIAS = 1;             // cuántas veces flota cada foto
 
 /** fotos: promesas de textura · poleth: planeta que lleva un gatito encima */
 export async function crearFotos({ scene, fotos, poleth }) {
@@ -26,7 +26,7 @@ export async function crearFotos({ scene, fotos, poleth }) {
         for (let i = 0; i < matGatos.length * COPIAS; i++) {
             const s = ponerGato(matGatos[i % matGatos.length], 32 + Math.random() * 40);
             // Bien repartidos: nunca dos fotos amontonadas
-            for (let n = 0; n < 30; n++) { s.position.randomDirection().multiplyScalar(220 + Math.random() * 640); if (!gatos.some(o => o.position.distanceTo(s.position) < 130)) break; }
+            for (let n = 0; n < 30; n++) { s.position.randomDirection().multiplyScalar(330 + Math.random() * 620); if (!gatos.some(o => o.position.distanceTo(s.position) < 330)) break; }
             s.userData = { y: s.position.y, f: Math.random() * 6.283 }; grupoGatos.add(s); gatos.push(s);
         }
         const cg = ponerGato(matGatos[0], 40); cg.position.set(-25, 30, 5); poleth.add(cg);

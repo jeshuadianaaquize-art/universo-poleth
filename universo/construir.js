@@ -40,7 +40,6 @@ export async function construir({ portales }) {
     const bh = d => crearAgujeroNegro({ scene, cielo: cielo.cielo, texRuido, uTiempo, esMovil, ...d });
     bh({ pos: [-3000, 1800, 1600], rs: 46, normal: [.25, 1, .32], paleta: { hot: [1, .93, .80], warm: [1, .50, .14], cool: [.42, .07, .01] } });
     bh({ pos: [2500, -1700, -2600], rs: 40, normal: [-.35, 1, .25], paleta: { hot: [.86, .93, 1], warm: [.30, .52, 1], cool: [.08, .07, .42] } });
-    bh({ pos: [-4500, 2600, -2200], rs: 34, normal: [.5, .85, -.1], paleta: { hot: [1, .97, .80], warm: [1, .76, .16], cool: [.45, .22, .01] } });
 
     const fugaces = crearFugaces({ scene });
     const cometas = [

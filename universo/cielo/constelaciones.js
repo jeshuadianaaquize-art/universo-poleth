@@ -5,12 +5,13 @@ import * as THREE from 'three';
 import { CONSTELACIONES } from './constelaciones-datos.js';
 import { colorEstrella } from './estrellas.js';
 
-const NOMBRES = true;          // false: sin los nombres junto a cada una
-const RADIO = 5000;            // lejos, para que la figura no se deforme al moverse
-const HUECO = 75;              // espacio entre cada estrella y su línea
+const LINEAS = false;          // true: une las estrellas con líneas
+const NOMBRES = false;         // true: nombre en todas (Acuario lo lleva siempre)
+const RADIO = 9500;            // detrás de las nebulosas, y para que la figura no se deforme al moverse
+const HUECO = 140;             // espacio entre cada estrella y su línea
 const CENTRO = [340, -9];      // punto del cielo (Acuario) que queda de frente al entrar…
-const ALTURA = 13;             // …a estos grados sobre el horizonte
-const AZUL = [.42, .60, 1], ROSA = [1, .42, .74];
+const ALTURA = 16;             // …a estos grados sobre el horizonte
+const AZUL = [.42, .60, 1], ROSA = [1, .42, .74], _rosa = new THREE.Color(...ROSA);
 
 const rad = Math.PI / 180;
 // Vista desde dentro, con el norte arriba: el este queda a la izquierda, como al mirar el cielo
@@ -39,18 +40,18 @@ export function crearConstelaciones(scene, puntos) {
     const rotulos = CONSTELACIONES.map(con => {
         const e = con.estrellas.map(lugar), color = (con.especial ? ROSA : AZUL).map(x => x * (con.especial ? .80 : .42));
         con.estrellas.forEach(([, , mag, bv], i) => {
-            pos.push(...e[i]); colorEstrella(temperatura(bv), c).toArray(col, col.length);
-            dat.push(Math.max(10, 27 - 3.7 * (mag + 1)) * (con.especial ? 1.3 : 1), Math.random() * 6.283);
+            pos.push(...e[i]); colorEstrella(temperatura(bv), c); if (con.especial) c.lerp(_rosa, .15); c.toArray(col, col.length);
+            dat.push(con.especial ? 34 - 3.2 * mag : Math.max(11, 30 - 4 * (mag + 1)), Math.random() * 6.283);
         });
-        con.lineas.forEach(l => { for (let i = 1; i < l.length; i++) linea(e[l[i - 1]], e[l[i]], color, con.especial ? 11 : 8.5); });
+        if (LINEAS) con.lineas.forEach(l => { for (let i = 1; i < l.length; i++) linea(e[l[i - 1]], e[l[i]], color, con.especial ? 20 : 16); });
         // El nombre va debajo de la figura, salvo que tenga su propio sitio
         const p = con.rotulo ? lugar(con.rotulo) : e.reduce((a, b) => a.add(b), new THREE.Vector3()).setLength(RADIO);
         if (!con.rotulo) {
             const arriba = new THREE.Vector3(0, 1, 0).projectOnPlane(paso.copy(p).normalize()).normalize();
-            p.addScaledVector(arriba, Math.min(...e.map(x => x.dot(arriba))) - 230).setLength(RADIO);
+            p.addScaledVector(arriba, Math.min(...e.map(x => x.dot(arriba))) - 430).setLength(RADIO);
         }
-        return { texto: con.nombre, p, color: con.especial ? [1, .70, .88] : [.62, .72, .95] };
-    });
+        return { texto: con.nombre, visible: NOMBRES || con.especial, p, color: con.especial ? [1, .70, .88] : [.62, .72, .95] };
+    }).filter(r => r.visible);
 
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -70,8 +71,7 @@ export function crearConstelaciones(scene, puntos) {
         vertexShader: `attribute vec3 color; varying vec2 vQ; varying vec3 vC; void main(){ vQ = uv; vC = color; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }`,
         fragmentShader: `varying vec2 vQ; varying vec3 vC; void main(){ gl_FragColor = vec4(vC*(1. - vQ.y*vQ.y), 1.); }`
     }));
-    const partes = [lineas, estrellas];
-    if (NOMBRES) partes.push(crearNombres(rotulos, ajustes));
+    const partes = [estrellas, crearNombres(rotulos, ajustes)]; if (LINEAS) partes.push(lineas);
     partes.forEach(o => { o.renderOrder = -645; o.frustumCulled = false; scene.add(o); });
 }
 
@@ -85,7 +85,7 @@ function crearNombres(rotulos, ajustes) {
         x.fillText(r.texto, W / 2, H * (i + .5));
         der.crossVectors(r.p, THREE.Object3D.DEFAULT_UP).normalize(); arr.crossVectors(der, r.p).normalize();
         [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => {
-            q.copy(r.p).addScaledVector(der, a * 720).addScaledVector(arr, b * 90); pos.push(q.x, q.y, q.z);
+            q.copy(r.p).addScaledVector(der, a * 1240).addScaledVector(arr, b * 155); pos.push(q.x, q.y, q.z);
             uv.push(a * .5 + .5, 1 - (i + .5 - b * .5) / n); col.push(...r.color);
         });
         ind.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3);

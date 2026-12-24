@@ -41,11 +41,11 @@ export const crearPuntos = ({ uTiempo, uPx }) => (vert, frag) => new THREE.Shade
 });
 
 export function crearEstrellas({ scene, puntos, esMovil }) {
-    const N = esMovil ? 14000 : 42000, NB = esMovil ? 70 : 130;
+    const N = esMovil ? 9000 : 24000, NB = esMovil ? 40 : 70;
     // Distribución tipo ley de potencias: muchísimas débiles, muy pocas brillantes
     const estrellas = new THREE.Points(
         geometriaEstrellas(N, () => Math.min(1, .05 * Math.pow(Math.random() + .0015, -.55)), 6500, 11000),
-        puntos(`float m = dat.x; gl_PointSize = u_px*(1.7 + 2.6*m); vC = color*(.16 + 2.6*m)*(.88 + .12*sin(u_t*(.5+fract(dat.y)) + dat.y)); vG = 0.;`,
+        puntos(`float m = dat.x; gl_PointSize = u_px*(1.7 + 2.6*m); vC = color*(.12 + 1.7*m)*(.88 + .12*sin(u_t*(.5+fract(dat.y)) + dat.y)); vG = 0.;`,
             `float r = dot(q,q); if(r > 1.) discard; gl_FragColor = vec4(vC*exp(-r*3.2)*(1.-r), 1.);`));
     estrellas.renderOrder = -900; estrellas.frustumCulled = false; scene.add(estrellas);
 
@@ -79,7 +79,7 @@ export function crearCumulos({ scene, puntos, cumulos }) {
 
 /** Motas de polvo cercanas que dan sensación de profundidad al moverse. */
 export function crearPolvo({ scene, puntos, esMovil }) {
-    const nPolvo = esMovil ? 700 : 1800;
+    const nPolvo = esMovil ? 250 : 600;
     const gPolvo = geometriaEstrellas(nPolvo, Math.random, 120, 1500);
     const polvo = new THREE.Points(gPolvo, puntos(
         `float z = gl_Position.w; float s = 420./z*(.5+dat.x); gl_PointSize = u_px*clamp(s, 1., 7.); vC = vec3(.55,.52,.6)*.22*min(1., s)*smoothstep(8.,60.,z); vG = 0.;`,
