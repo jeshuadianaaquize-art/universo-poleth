@@ -7,7 +7,7 @@ import { cargarGatito } from '../gatitos/cargar.js';
 import { DISENOS } from '../gatitos/disenos.js';
 
 const PLANETAS_IMG = ['mercurio', 'venus', 'tieramor', 'marte', 'jupiter', 'saturno', 'urano', 'neptuno', 'pluton', 'luna', 'planeta_poleth'];
-const GATOS_IMG = Array.from({ length: 10 }, (_, i) => `gato${i + 1}`);
+const GATOS_IMG = Array.from({ length: 11 }, (_, i) => `gato${i + 1}`);
 
 // Cada diseño se carga por separado: si uno falla, los demás aparecen igual
 export const modelosGatitos = Promise.all(Object.keys(DISENOS).map(n => cargarGatito(renderer, V, n).catch(e => { console.warn('Falta un gatito 3D', e); return null; }))).then(l => l.filter(Boolean));

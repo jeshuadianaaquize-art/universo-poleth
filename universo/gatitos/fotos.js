@@ -1,7 +1,7 @@
 // ── FOTOS DE GATITOS FLOTANDO ─────────────────────────────────────────────
 import * as THREE from 'three';
 
-const CUANTAS = 25;           // cuántas fotos flotan en total (las 10 se van turnando)
+const CUANTAS = 25;           // cuántas fotos flotan en total (se van turnando)
 
 /** fotos: promesas de textura · poleth: planeta que lleva un gatito encima */
 export async function crearFotos({ scene, fotos, poleth }) {
