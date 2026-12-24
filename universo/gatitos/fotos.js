@@ -1,7 +1,7 @@
 // ── FOTOS DE GATITOS FLOTANDO ─────────────────────────────────────────────
 import * as THREE from 'three';
 
-const COPIAS = 1;             // cuántas veces flota cada foto
+const CUANTAS = 25;           // cuántas fotos flotan en total (las 10 se van turnando)
 
 /** fotos: promesas de textura · poleth: planeta que lleva un gatito encima */
 export async function crearFotos({ scene, fotos, poleth }) {
@@ -23,10 +23,11 @@ export async function crearFotos({ scene, fotos, poleth }) {
     // Cada gato conserva las proporciones de su foto (antes se veían aplastados)
     const ponerGato = (k, tam) => { const s = new THREE.Sprite(k.mat), r = Math.sqrt(k.prop); s.scale.set(tam * r, tam / r, 1); return s; };
     if (matGatos.length) {
-        for (let i = 0; i < matGatos.length * COPIAS; i++) {
-            const s = ponerGato(matGatos[i % matGatos.length], 32 + Math.random() * 40);
-            // Bien repartidos: nunca dos fotos amontonadas
-            for (let n = 0; n < 30; n++) { s.position.randomDirection().multiplyScalar(330 + Math.random() * 620); if (!gatos.some(o => o.position.distanceTo(s.position) < 330)) break; }
+        for (let i = 0; i < CUANTAS; i++) {
+            const s = ponerGato(matGatos[i % matGatos.length], 44 + Math.random() * 30);
+            // Reparto parejo en espiral: siempre hay varias a la vista y nunca dos iguales juntas
+            const y = 1 - 2 * (i + .5) / CUANTAS, a = i * 2.39996 + Math.random() * .25, h = Math.sqrt(1 - y * y), r = 400 + 430 * ((i * .618) % 1);
+            s.position.set(Math.cos(a) * h * r, y * r * .62, Math.sin(a) * h * r);
             s.userData = { y: s.position.y, f: Math.random() * 6.283 }; grupoGatos.add(s); gatos.push(s);
         }
         const cg = ponerGato(matGatos[0], 40); cg.position.set(-25, 30, 5); poleth.add(cg);

@@ -33,7 +33,7 @@ Un universo 3D con música, la gatita Misha y mensajes escondidos. Es una págin
 - **Canciones:** copia el `.mp3` en `musica/` y anótalo en `reproductor/catalogo.js`. La letra va en `lyrics/` con el mismo nombre y extensión `.txt`
 - **Constelaciones:** `universo/cielo/constelaciones-datos.js`. En `constelaciones.js`, `LINEAS` y `NOMBRES` las muestran u ocultan
 - **Nebulosas:** `universo/cielo/nebulosas.js` (las que dicen `apagada` no se dibujan)
-- **Cuántas fotos de Misha flotan:** `COPIAS` en `universo/gatitos/fotos.js`
+- **Cuántas fotos de Misha flotan:** `CUANTAS` en `universo/gatitos/fotos.js`
 - **Gatitos y dónde están:** `universo/gatitos/disenos.js`
 - **Al publicar:** sube el número de `APP_VERSION` en `index.html`. Si creaste un archivo nuevo, agrégalo a la lista que está justo debajo
 
